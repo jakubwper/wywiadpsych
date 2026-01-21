@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OBSERWACJE</title>
+
+  <style>
+    :root{
+      --bg: mediumaquamarine;
+      --panel: rgba(255,255,255,0.85);
+      --text: #073b2a;
+      --accent: #0a7a39;
+      --accent2: #2cff7a;
+      --btn: #ffffff;
+      --btnText: indigo;
+      --shadow: 0 10px 30px rgba(0,0,0,0.12);
+      --radius: 16px;
+    }
+
+    body{
+      margin:0;
+      font-family: Arial, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header{
+      text-align:center;
+      margin: 8px 0 16px;
+    }
+
+    h1{
+      margin: 10px 0 6px;
+      color: #006000;
+      font-family: "Arial Black", Arial, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .hr{
+      height: 3px;
+      background: lime;
+      border: 0;
+      margin: 10px 0;
+      border-radius: 999px;
+    }
+
+    .panel{
+      background: var(--panel);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .buttons{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .break{
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    input[type="button"], button{
+      -webkit-tap-highlight-color: transparent;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.12);
+      background: var(--btn);
+      color: var(--btnText);
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    input[type="button"].active{
+      background: var(--accent);
+      border-color: rgba(0,0,0,0.15);
+      color: var(--accent2);
+    }
+
+    select.choice{
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: #fff;
+      min-width: min(520px, 92vw);
+      max-width: 100%;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items:center;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    #writeBtn{
+      font-family: "Arial Black", Arial, sans-serif;
+      font-size: 18px;
+      color: green;
+      width: min(420px, 92vw);
+    }
+
+    .bmi{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(240,255,255,0.9);
+      border: 1px solid rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .bmi label{
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .bmi input[type="number"]{
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.15);
+      font-size: 15px;
+      background: #fff;
+    }
+
+    .bmi .bmiActions{
+      grid-column: 1 / -1;
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .output{
+      margin-top: 14px;
+    }
+
+    .note{
+      background: rgba(255,255,255,0.92);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .noteMeta{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .noteDate{
+      font-weight: 700;
+    }
+
+    textarea{
+      background-color: azure;
+      color: #000;
+      width: 100%;
+      min-height: 180px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,0.15);
+      font-size: 15px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
+    footer{
+      text-align:right;
+      margin: 14px 4px 0;
+      font-style: italic;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <h1>OBSERWACJE</h1>
+    </header>
+
+    <hr class="hr" />
+
+    <section class="panel" aria-label="Generator obserwacji">
+      <div id="controls" class="buttons"></div>
+
+      <div id="bmiPanel" class="bmi" hidden>
+        <div>
+          <label for="masa">Masa (kg)</label>
+          <input id="masa" type="number" inputmode="decimal" step="0.1" min="0" placeholder="np. 72.5" />
+        </div>
+        <div>
+          <label for="wzrost">Wzrost (cm)</label>
+          <input id="wzrost" type="number" inputmode="decimal" step="0.1" min="0" placeholder="np. 178" />
+        </div>
+
+        <div class="bmiActions">
+          <button id="bmiCalcBtn" type="button">Oblicz BMI i dodaj do tekstu</button>
+          <button id="bmiHideBtn" type="button">Schowaj BMI</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="writeBtn" type="button">Napisz</button>
+        <button id="copyLastBtn" type="button">Kopiuj ostatnią</button>
+        <button id="clearBtn" type="button">Wyczyść wybory</button>
+      </div>
+    </section>
+
+    <section id="output" class="output" aria-label="Wygenerowane notatki"></section>
+
+    <footer>Jakub Perediatkiewicz</footer>
+  </div>
+
+  <script>
+    "use strict";
+
+
+    const DataZaj = new Date();
+    const DzienTygZaj = DataZaj.getDay();
+    const Zajecia = ["", ".", "i terapii grupowej.", ". Stan pacjenta i postępowanie omówiono na konsylium zespołu terapeutycznego prowadzonym przez dr Katarzynę Kuchtę.", ".", "i treningu umiejętności społecznych.", "."];
+
+    const Sel = [];
+
+    Sel.push(["Konsultacja","","Konsultacja osobista.","Konsultacja na życzenie opiekuna pacjenta przeprowadzona z wykorzystaniem programu Skype.","Na życzenie opiekuna pacjenta konsultacja przeprowadzona telefonicznie.","Pacjent nie w poradni nie stawił się. Podjęto próbę kontaktu telefonicznego pod numer pozostawiony w dokumentacji. Odbiera matka i potwierdza swą tożsamość.","Pacjent nie zgłosił się na wizytę. Podjęto nieudaną próbę kontaktu telefonicznego pod numer pozostawiony w dokumentacji - nie odbiera telefonu."]);
+    Sel.push(["Wywiad","","Choroby przewlekłe: neguje. Przyjmowane leki: neguje. Alergie lub nadwrażliwości: neguje."]);
+    Sel.push(["Bez zmian","","Bez istotnych zmian stanu psychicznego.","Pogorszenie stanu psychicznego.","Nieznaczne pogorszenie stanu psychicznego.","Poprawa stanu psychicznego.","Nieznaczna poprawa stanu psychicznego."]);
+    Sel.push(["Weekend","","W relacji personelu pielęgniarskiego weekend bez istotnych interwencji."]);
+    Sel.push(["Obchód","Podczas obchodu zespołu terapeutycznego prowadzonego przez","prof. Gmitrowicz","dr Makowska"]);
+    Sel.push(["Świadomość","Świadomość","jasna.","przymglona."]);
+    Sel.push(["Orientacja","Orientacja","wszechstronie prawidłowa.","nieprawidłowa co do czasu.","nieprawidłowa co do miejsca."," - zachowana jedynie autopsychiczna."]);
+    Sel.push(["Nastrój","Nastrój","wyrównany.","obniżony.","nieznacznie obniżony.","dysforyczny.","z tendencją do zadrażnień","obojętny","nieznacznie podwyższony.","podwyższony.","hipomaniakalny.","maniakalny.","moriatyczny.","euforyczny.","ekstatyczny.","labilny.","zmienny.","adekwatny do wieku."]);
+    Sel.push(["Afekt","Afekt","prawidłowo modulowany.","zgodny z nastrojem.","nieprawidłowo modulowany.","chwilami nieadekwatny.","nieadekwatny.","spłycony.","blady.","tępy.","niemożliwy do oceny."]);
+    Sel.push(["Napęd","Napęd","wyrównany.","obniżony.","nieznacznie obniżony.","nieznacznie podwyższony.","podwyższony.","zmienny."]);
+    Sel.push(["Apatia","","Nie stwierdza się apatii.","Apatia."]);
+    Sel.push(["Anergia","","Bez anergii.","Anergia."]);
+    Sel.push(["Anhedonia","","Bez anhedonii.","Obniżona zdolność odczuwania przyjemności.","Anhedonia."]);
+    Sel.push(["Wina","Poczucie winy","neguje.","potwierdza."]);
+    Sel.push(["Wartość","Poczucie wartości","bez zmian.","nie jest obniżone ani podwyższone.","obniżone.","nieco obniżone.","nieco podwyższone.","podwyższone.","podwyższone, wielkościowość."]);
+    Sel.push(["Lęk","","Bez lęku.","Nieznaczny lęk.","Lęk.","Silny lęk."]);
+    Sel.push(["Niepokój","","Bez niepokoju.","Nieznaczny niepokój.","Niepokój.","Silny niepokój."]);
+    Sel.push(["Napięcie","","Napięcia nie obserwuje się.","Nieznaczne napięcie.","Napięcie.","Znaczne napięcie."]);
+    Sel.push(["OCD","","Zaprzecza występowaniu obsesji bądź kompulsji.","Potwierdza obsesje.","Potwierdza czynności natrętne.","Obserwuje się kompulsje","Potwierdza obecność myśli i czynności natrętnych."]);
+    Sel.push(["Doznań wytwórczych","Doznań wytwórczych","nie ujawnia."]);
+    Sel.push(["Iluzje","Iluzje","neguje.","nie występują.","wzrokowe.","słuchowe.","smakowe.","dotykowe.","węchowe."]);
+    Sel.push(["Halucynacje","Halucynacje","neguje, nie sprawia wrażenia osoby halucynującej.","neguje.","nie występują."," - nie sprawia wrażenia osoby halucynującej.","wzrokowe.","słuchowe."," - głosy komentujące."," - imperatywy."," - dialog omamowy.","smakowe.","dotykowe.","węchowe.","cenestetyczne."]);
+    Sel.push(["Pseudohalucynacje","Pseudohalucynacje","neguje.","nie występują.","wzrokowe.","słuchowe."," - głosy komentujące."," - imperatywy."," - dialog omamowy.","smakowe.","dotykowe.","węchowe.","cenestetyczne."]);
+    Sel.push(["Treści urojeniowe","","Treści urojeniowych nie wypowiada. Po dopytaniu zaprzecza im.","Treściom urojeniowym przeczy.","Treści urojeniowych nie wypowiada.","Treści urojeniowe wypowiada po dopytaniu.","Spontanicznie wypowiada treści urojeniowe."]);
+    Sel.push(["Urojenia","Urojenia","dziwaczne.","grzeszności.","hipochondrycze.","kary.","ksobne.","misidentyfikacji.","nasyłania myśli.","niewiary.","nihilistyczne.","odbierania myśli.","oddziaływania.","posłannictwa.","misji.","prześladowcze.","religijne.","ugłośnienia myśli.","winy.","wpływu.","zgodne z nastrojem.","Capgrasa.","Fragolego.","paranoiczne.","paranoidalne."]);
+    Sel.push(["Podobieństwa","Podobieństwa:","krzesło i fotel","niedźwiedź i krokodyl","pies i kot"]);
+    Sel.push(["Różnice","Różnice:","krzesło a fotel","niedźwiedź a krokodyl","pies i kot"]);
+    Sel.push(["Odpowiedzi","Na zadawane pytania udziela odpowiedzi","po linii pytań.","logicznych.","prawidłowej długości.","lakonicznych.","nie po linii pytań.","po kilkukrotnym powtórzeniu pytania.","wybiórczo, na wybrane pytania.","Nie udziela odpowiedzi na zadawane pytania."]);
+    Sel.push(["Ambiwalencja","","Bez ambiwalencji.","Ambiwalencja."]);
+    Sel.push(["Ambisentencja","","Bez ambisentencji.","Ambisentencja."]);
+    Sel.push(["Ambitendencja","","Bez ambitendencja.","Ambitendencja."]);
+    Sel.push(["Pyt. na myślenie","","Na pytanie, z czego się składa krowa, odpowiada .","Na pytanie, z czego się składa kanarek, odpowiada ."]);
+    Sel.push(["Przysłowia","Interpretacja przysłów:","Kto pod kim dołki kopie, sam w nie wpada.","Niedaleko pada jabłko od jabłoni.","Na pochyłe drzewo nawet koza wskoczy.","Nie chwal dnia przed zachodem słońca.","Kruk krukowi oka nie wykole."]);
+    Sel.push(["Formalne","","Formalnych zaburzeń myślenia nie stwierdza się.","Formalne zaburzenia myślenia.","Iteracja.","Perseweracja.","Werbigeracja.","Neologizmy.","Prywatne znaczenia słów.","Rozkojarza się.","Inkoherencja.","Sałata słowna.","Otamowania.","Uskoki myślowe."]);
+    Sel.push(["S","","Neguje: myśli rezygnacyjne, myśli suicydalne, tendencje suicydalne.","Potwierdza myśli rezygnacyjne, neguje myśli suicydalne, neguje tendencje suicydalne.","Okresowo zwiewne myśli suicydalne, tendencjom stanowczo zaprzecza.","Potwierdza myśli suicydalne bez tendencji do realizacji.","Potwierdza myśli suicydalne z tendencjami do realizacji.","Planuje samobójstwo.","Planuje samobójstwo poprzez ."]);
+    Sel.push(["SU","","Samouszkodzeń nie dokonała.","Dokonała samouszkodzeń.","Dokonała SU w postaci powierzchownych cięć naskórka.","Dokonała SU w postaci powierzchownych otarć naskórka."]);
+    Sel.push(["Sen","","Sen dobry.","Trudności z zaśnięciem.","Sen nocny z przerwami.","Położył się do łóżka o","Zasnął o","Obudził się o"]);
+    Sel.push(["Apetyt","","Apetyt dobry.","Apetyt wzmożony.","Apetyt zmienny.","Brak apetytu.","Odmawia spożywania posiłków."]);
+
+    Sel.push(["Posiłki","","Posiłki przyjmuje.","Posiłki przyjmuje niechętnie, w niewielkich ilościach.","Ogranicza ilość przyjmowanych pokarmów.","Stosuje głodówki celem redukcji masy ciała.","Napady objadania się."]);
+
+    Sel.push(["Wymioty","Wymioty","neguje","- nie obserwuje się.","potwierdza.","prowokuje celem zwrócenia przyjętych pokarmów."]);
+    Sel.push(["Wysiłek","Wysiłek fizyczny celem redukcji masy ciała","neguje.","potwierdza."]);
+    Sel.push(["Przeczyszczanie","Przeczyszczanie się celem redukcji masy ciała","neguje.","nie występuje.","potwierdza."]);
+
+    Sel.push(["Zachowanie","","Zalega w łóżku.","Czas spędza, siedząc nieruchomo w fotelu.","Zachowanie spokojne.","Przestrzega Regulaminu Oddziału.","Stosuje się do poleceń personelu.","Prawidłowo funkcjonuje w grupie rówieśniczej.","Zachowanie dziwaczne.","Niepokój ruchowy.","Odmawia rozmowy.","Odmawia przyjęcia leków.","Nie stosuje się do poleceń personelu.","Agresja słowna.","Agresja fizyczna."]);
+
+    Sel.push(["Inne określenia","","Infantylny.","Niekulturalny.","Rezonerski","Zaczepny w stosunku do innych pacjentów.","Zaczepny w stosunku do personelu.","Wulgarny.","Manipulujący."]);
+    Sel.push(["Odmawia","Odmawia uczestnictwa w","porannej społeczności.","terapii zajęciowej.","zajęciach integracyjnych.","psychoedukacji.","muzykoterapii.","zajęciach relaksacyjnych.","zajęciach lekcyjnych.","wyjściu poza oddział.","wyjściu na patio.","spacerze.","posiłku."]);
+    Sel.push(["Uczestniczy","Uczestniczy w","porannej społeczności.","terapii zajęciowej.","zajęciach integracyjnych.","psychoedukacji.","muzykoterapii.","zajęciach relaksacyjnych.","zajęciach szkolnych.","wyjściu poza oddział.","wyjściu na patio.","spacerze."]);
+    Sel.push(["Uczestniczy Wierzbowa","Uczestniczy w", "zajęciach lekcyjnych i terapeutycznych, w tym w spotkaniu Społeczności" + Zajecia[DzienTygZaj]]);
+    Sel.push(["Somatyczne","","Objawy somatyczne neguje.","Ból głowy.","Ból zęba.","Ból gardła.","Ból w obrębie klatki piersiowej.","Ból brzucha.","Duszność.","Brak apetytu.","Nudności.","Wymioty.","Biegunka.","Zaparcia.","Świąd.","Wysypka.","Kaszel.","Katar.","Gorączka.","Obrzęki.","Otarcia naskórka."]);
+    Sel.push(["Gardło","Gardło","blade, bez nalotu patologicznego na migdałkach.","zaczerwienione.","rozpulchnione."," - na migdałkach nalot patologiczny."]);
+    Sel.push(["Ślinianki","Ślinianki","niepowiększone.","powiększone."]);
+    Sel.push(["Tarczyca","Tarczyca","niepowiększona.","nieznacznie powiększona.","powiększona."]);
+    Sel.push(["Klatka","","Odgłos opukowy nad płucami jawny.","Odgłos opukowy nad płucami stłumiony.","Osłuchowo nad płucami szmer pęcherzykowy, symetryczny, prawidłowy, bez szmerów patologicznych.","Osłuchowo nad płucami słyszalne rzężenia.","Osłuchowo nad płucami słyszalne trzeszczenia.","Osłuchowo nad płucami słyszalne świsty.","Akcja serca miarowa.","Niemiarowość oddechowa.","Akcja serca niemiarowa."]);
+
+    Sel.push(["Brzuch","Brzuch","miękki, niebolesny, bez oporów patologicznych."," - pt zgłasza nieznaczną bolesność podczas palpacji.","napięty.","twardy.","wzdęty.","bez objawów otrzewnowych.","Objaw Chełmońskiego ujemny.","Objaw Goldflama obustronnie ujemny."]);
+
+    Sel.push(["BMI","BMI"]);
+
+    Sel.push(["EKG","EKG",
+      "Normogram, rytm zatokowy, miarowy. Bez cech zawału, niedokrwienia, bloku. QTc w normie",
+      "Zapis EKG w granicach normy. QT i QTc prawidłowe. Zapis bez cech przeciążeń przedsionków i przerostów komór.",
+      "Normogram","Lewogram","Rytm zatokowy","miarowy","niemiarowość oddechowa","niemiarowy","liczne artefakty utrudniające ocenę"
+    ]);
+
+    Sel.push(["Badania","Wypisano skierowanie na","EKG.","EEG.","CT głowy.","CT ciała","USG brzucha.","USG piersi.","rtg.","MR głowy."]);
+    Sel.push(["Konsultacje","Poproszono o konsultacje","anestezjologa.","chirurga.","chirurga szczękowego.","dermatologa.","internisty.","neurologa.","okulisty."]);
+    Sel.push(["Inni pracownicy","Poproszono o","badanie psychologiczne.","rozmowę z psychologiem.","rehabilitację.","rozmowę Rzecznika Praw Pacjenta.","pracownika socjalnego."]);
+    Sel.push(["Wydano","Na prośbę pacjenta wypisano i wydano pacjentowi","przepustkę.","druk ZLA. Diagnoza jw., może chodzić.","receptę.","zaświadczenie o pobycie w szpitalu.","druk N9.","zaświadczenie do biblioteki szpitalnej."]);
+    Sel.push(["Leki","Leczenie wg Indywidualnej Karty Zleceń.","","Farmakoterapia bez zmian","Zwiększono dawkowanie","Zmniejszono dawkowanie"]);
+    Sel.push(["IKP","","Uzyskawszy przez Indywidualne Konto Pacjenta upoważnienie do wglądu w wystawione pacjentowi recepty, skontrolowano recepty pacjenta wystawione w czasie ostatnich trzech miesięcy. Uzyskane informacje nie stanowią przeciwwskazania do wypisania recepty jak niżej.","Wobec uzyskania deklaracji opiekuna, zgodnie z którą nigdy nie logował się na Internetowe Konto Pacjenta, i wobec tego braku technicznej możliwości upoważnienia lekarza do wglądu w wystawione poprzednio recepty przeprowadzono pogłębiony wywiad. Uzyskano informacje, wedle których pacjent nie przyjmuje leków innych niż wyżej wymienione.","Z przyczyn technicznych nie udało się zweryfikować recept wystawionych pacjentowi w przeszłości ani wystawić e-recepty. Wystawiono receptę papierową."]);
+    Sel.push(["Dgn","Diagnoza:"]);
+    Sel.push(["Zalecenia","Zalecenia.","Wykonanie badań laboratoryjnych - wydano skierowanie.","Wykonanie badań laboratoryjnych: TSH, morfologia, elektrolity, glukoza, kreatynina, enzymy wątrobowe","Wykonanie EKG - wydano skierowanie.","Wykonanie EEG - wydano skierowanie.","Konsultacja neurologiczna - wydano skierowanie.","Badanie psychologiczne - ocena funkcjonowania osobowościowego.","Badanie psychologiczne - ocena funkcjonowania poznawczego.","Badanie psychologiczne - w kierunku zaburzeń organicznych.","Przeprowadzono psychopedukację, udzielając wyczerpujących odpowiedzi na zadane pytania.","Nie uzyskano zgody na wprowadzenie farmakoterapii.","Uzyskano świadomą zgodę na wprowadzenie farmakoterapii .","Psychoterapia indywidualna i rodzinna - wydano skierowania.","Całkowity zakaz przyjmowania substancji psychoaktywnych.","W razie pogorszenia stanu psychicznego konieczna pilna konsultacja psychiatryczna.","W razie pogorszenia stanu psychicznego zgłoszenie się na Izbę Przyjęć psychiatryczną.","Wydano skierowanie do szpitala psychiatrycznego."]);
+    Sel.push(["Standard badanie","","W stabilnym stanie psychicznym. Świadomość jasna. W wyrównanym nastroju i napędzie, afekt prawidłowo modulowany. Bez lęku ani niepokoju. Doznań wytwórczych nie ujawnia. Myślom rezygnacyjnym bądź samobójczym przeczy, bez tendencji samobójczych, nie dokonuje samouszkodzeń. Sen dobry, apetyt dobry. Zachowań zagrażających nie ujawnia. Bez objawów somatycznych."]);
+    Sel.push(["Standard poradnia","","Przeprowadzono psychoedukację. Odpowiedziano na zadane pytania. Uzyskano zgodę na zalecane leczenie. W razie pogorszenie pilne stawienie się w Izbie Przyjęć psychiatrycznej."]);
+
+    const GdzieBr = [1,2,5,7,15,19,34,36,37,42,47,53,54,55,63,64];
+    const breakSet = new Set(GdzieBr);
+
+
+    const controls = document.getElementById("controls");
+    const output = document.getElementById("output");
+
+    const bmiPanel = document.getElementById("bmiPanel");
+    const masaInput = document.getElementById("masa");
+    const wzrostInput = document.getElementById("wzrost");
+    const bmiCalcBtn = document.getElementById("bmiCalcBtn");
+    const bmiHideBtn = document.getElementById("bmiHideBtn");
+
+    const writeBtn = document.getElementById("writeBtn");
+    const copyLastBtn = document.getElementById("copyLastBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+    function Data(){
+      const d = new Date();
+      return pad2(d.getDate()) + "." + pad2(d.getMonth()+1) + "." + d.getFullYear();
+    }
+
+    function createBreak(){
+      const br = document.createElement("span");
+      br.className = "break";
+      br.dataset.include = "0";
+      br.dataset.token = "\n";
+      return br;
+    }
+
+    function createTemplateButton(i){
+      const btn = document.createElement("input");
+      btn.type = "button";
+      btn.className = "template-btn";
+      btn.value = Sel[i][0];
+
+      btn.dataset.token = Sel[i][1] ?? "";
+      btn.dataset.idx = String(i);
+      btn.dataset.include = "0";
+
+      btn.addEventListener("click", onTemplateClick);
+      return btn;
+    }
+
+    function createChoiceSelect(idx){
+      const select = document.createElement("select");
+      select.className = "choice";
+      select.dataset.include = "1";
+      select.dataset.for = String(idx);
+
+      for (let o = 2; o < Sel[idx].length; o++){
+        const opt = document.createElement("option");
+        opt.textContent = Sel[idx][o];
+        select.appendChild(opt);
+      }
+      return select;
+    }
+
+    function markActive(el){
+      el.dataset.include = "1";
+      if (el.classList) el.classList.add("active");
+    }
+
+    function activateNextBreakAfter(node){
+      let cur = node.nextSibling;
+      while(cur){
+        if (cur.nodeType === 1 && cur.classList.contains("break")){
+          cur.dataset.include = "1";
+          return;
+        }
+        cur = cur.nextSibling;
+      }
+    }
+
+    function insertSelectAfterButton(btn, idx){
+      const sel = createChoiceSelect(idx);
+
+      let insertionPoint = btn.nextSibling;
+      while (insertionPoint) {
+        if (insertionPoint.nodeType === 1) {
+          if (insertionPoint.tagName === "SELECT" && insertionPoint.dataset.for === String(idx)) {
+            insertionPoint = insertionPoint.nextSibling;
+            continue;
+          }
+          if (insertionPoint.classList.contains("break")) break;
+          if (insertionPoint.tagName === "INPUT" && insertionPoint.type === "button" && insertionPoint.classList.contains("template-btn")) break;
+        }
+        insertionPoint = insertionPoint.nextSibling;
+      }
+
+      controls.insertBefore(sel, insertionPoint);
+      sel.focus();
+    }
+
+    function onTemplateClick(e){
+      const btn = e.currentTarget;
+      const idx = Number(btn.dataset.idx);
+
+      if (btn.value === "BMI") {
+        bmiPanel.hidden = !bmiPanel.hidden;
+        if (!bmiPanel.hidden) masaInput.focus();
+        return;
+      }
+
+      markActive(btn);
+      insertSelectAfterButton(btn, idx);
+      activateNextBreakAfter(btn);
+    }
+
+    function buildUI(){
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < Sel.length; i++){
+        if (breakSet.has(i)) frag.appendChild(createBreak());
+        frag.appendChild(createTemplateButton(i));
+      }
+      controls.appendChild(frag);
+    }
+
+    function computeBMI(){
+      const m = Number(masaInput.value);
+      const hcm = Number(wzrostInput.value);
+      if (!isFinite(m) || !isFinite(hcm) || m <= 0 || hcm <= 0) return null;
+      const h = hcm / 100;
+      const bmi = Math.round((m / (h*h)) * 100) / 100;
+      return bmi;
+    }
+
+    function getIncludedTokens(){
+      const items = controls.querySelectorAll('[data-include="1"]');
+      let out = "";
+
+      for (const node of items){
+        let token = "";
+
+        if (node.tagName === "SELECT") {
+          token = node.value || "";
+        } else {
+          token = node.dataset.token || "";
+        }
+
+        if (!token) continue;
+
+        if (token === "\n") {
+          out = out.replace(/[ \t]+$/g, "") + "\n";
+        } else {
+          out += token + " ";
+        }
+      }
+
+      return out.trim();
+    }
+
+    function appendNote(text){
+      const block = document.createElement("div");
+      block.className = "note";
+
+      const meta = document.createElement("div");
+      meta.className = "noteMeta";
+
+      const dateEl = document.createElement("div");
+      dateEl.className = "noteDate";
+      dateEl.textContent = Data();
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.textContent = "Kopiuj";
+      copyBtn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(textarea.value); } catch (_) {}
+      });
+
+      meta.appendChild(dateEl);
+      meta.appendChild(copyBtn);
+
+      const hr = document.createElement("hr");
+      hr.className = "hr";
+
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+
+      block.appendChild(meta);
+      block.appendChild(hr);
+      block.appendChild(textarea);
+
+      output.prepend(block);
+    }
+
+    function clearSelections(){
+
+      controls.querySelectorAll("select.choice").forEach(el => el.remove());
+
+      controls.querySelectorAll("input.template-btn").forEach(btn => {
+        btn.dataset.include = "0";
+        btn.classList.remove("active");
+
+        if (btn.value === "BMI") btn.dataset.token = "BMI";
+      });
+
+
+      controls.querySelectorAll(".break").forEach(br => br.dataset.include = "0");
+
+
+      bmiPanel.hidden = true;
+      masaInput.value = "";
+      wzrostInput.value = "";
+    }
+
+
+    writeBtn.addEventListener("click", () => {
+      const txt = getIncludedTokens();
+      appendNote(txt);
+    });
+
+    copyLastBtn.addEventListener("click", async () => {
+      const first = output.querySelector(".note textarea");
+      if (!first) return;
+      try { await navigator.clipboard.writeText(first.value); } catch (_) {}
+    });
+
+    clearBtn.addEventListener("click", clearSelections);
+
+    bmiCalcBtn.addEventListener("click", () => {
+      const bmi = computeBMI();
+      if (bmi === null) return;
+
+
+      const bmiBtn = [...controls.querySelectorAll("input.template-btn")].find(b => b.value === "BMI");
+      if (!bmiBtn) return;
+
+      bmiBtn.dataset.token = "BMI " + bmi + " kg/m²";
+      markActive(bmiBtn);
+      activateNextBreakAfter(bmiBtn);
+      bmiPanel.hidden = true;
+    });
+
+    bmiHideBtn.addEventListener("click", () => { bmiPanel.hidden = true; });
+
+
+    buildUI();
+  </script>
+</body>
+</html>
